@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AkmalStore</title>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: linear-gradient(135deg, #2196f3, #0d47a1);
+}
+
+header {
+  text-align: center;
+  color: white;
+  padding: 15px;
+}
+
+.logo {
+  width: 60px;
+  height: 60px;
+  background: white;
+  color: #2196f3;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  padding: 10px;
+}
+
+.box {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.step {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.card {
+  border: 2px solid #eee;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  background: #fafafa;
+  text-align: center;
+}
+
+.card.selected {
+  border: 2px solid #2196f3;
+}
+
+.price {
+  color: #2196f3;
+  font-weight: bold;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: gray;
+  color: white;
+  font-weight: bold;
+}
+
+button.active {
+  background: #ff5722;
+}
+
+/* TAB */
+.tabs {
+  display: flex;
+  gap: 5px;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  background: #eee;
+  font-weight: bold;
+}
+
+.tab.active {
+  background: #2196f3;
+  color: white;
+}
+
+/* LOADING */
+#loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: white;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #fff;
+  border-top: 5px solid #2196f3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo" onclick="scrollToGame()">A</div>
+  <h3>AkmalStore</h3>
+</header>
+
+<div class="container">
+
+<!-- PILIH GAME -->
+<div class="box" id="gameSection">
+  <div class="step">Pilih Game</div>
+
+  <div class="grid">
+    <div class="card" onclick="pilihGame('Free Fire')">
+      <img src="https://i.ibb.co/3y0Yw5H/freefire.jpg" width="100%">
+      <div>Free Fire</div>
+    </div>
+
+    <div class="card" onclick="pilihGame('Free Fire MAX')">
+      <img src="https://i.ibb.co/2sVYk6n/ffmax.jpg" width="100%">
+      <div>Free Fire MAX</div>
+    </div>
+  </div>
+
+  <div id="gameTerpilih">Belum pilih game</div>
+</div>
+
+<!-- MASUKKAN ID -->
+<div class="box">
+  <div class="step">Masukkan ID</div>
+  <input type="text" id="playerId" placeholder="Masukkan ID">
+</div>
+
+<!-- PILIH ITEM -->
+<div class="box">
+  <div class="step">Pilih Item</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('diamond')">Diamond</button>
+    <button class="tab" onclick="showTab('member')">Membership</button>
+    <button class="tab" onclick="showTab('pass')">Pass</button>
+  </div>
+
+  <div id="diamondList" class="grid"></div>
+  <div id="memberList" class="grid" style="display:none;"></div>
+  <div id="passList" class="grid" style="display:none;"></div>
+</div>
+
+<!-- PEMBAYARAN -->
+<div class="box">
+  <div class="step">Pembayaran</div>
+  <p><b>QRIS</b> (Scan setelah chat admin)</p>
+
+  <div id="info">Belum pilih item</div>
+  <button id="buyBtn" onclick="beli()">Beli Sekarang</button>
+</div>
+
+</div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Memproses...</p>
+</div>
+
+<script>
+let selected = null;
+let gameDipilih = "";
+
+// SCROLL LOGO
+function scrollToGame(){
+  document.getElementById("gameSection").scrollIntoView({behavior:"smooth"});
+}
+
+// PILIH GAME
+function pilihGame(game){
+  gameDipilih = game;
+  document.getElementById("gameTerpilih").innerText = "Game dipilih: " + game;
+}
+
+// DATA
+let diamonds = [
+  {name:"5 Diamonds", base:909, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"12 Diamonds", base:1808, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"50 Diamonds", base:7272, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"70 Diamonds", base:9090, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"100 Diamonds", base:14544, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"140 Diamonds", base:18180, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"190 Diamonds", base:25452, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"280 Diamonds", base:36360, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"355 Diamonds", base:45450, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"500 Diamonds", base:64539, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"720 Diamonds", base:90900, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"2200 Diamonds", base:279972, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"3640 Diamonds", base:461772, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"7290 Diamonds", base:909000, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"36500 Diamonds", base:4545000, img:"https://i.ibb.co/6XK6VwF/diamond.png"},
+  {name:"73100 Diamonds", base:9090000, img:"https://i.ibb.co/6XK6VwF/diamond.png"}
+];
+
+let membership = [
+  {name:"Mingguan Membership", base:27546, img:"https://i.ibb.co/7v5ZrQL/membership.png"},
+  {name:"Bulanan Membership", base:83463, img:"https://i.ibb.co/7v5ZrQL/membership.png"}
+];
+
+let pass = [
+  {name:"Level Up Pass Lv 6", base:5009, img:"https://i.ibb.co/0yMcZVh/pass.png"},
+  {name:"Level Up Pass Lv 10", base:7000, img:"https://i.ibb.co/0yMcZVh/pass.png"},
+  {name:"Level Up Pass Lv 20", base:8347, img:"https://i.ibb.co/0yMcZVh/pass.png"},
+  {name:"Level Up Pass Lv 30", base:13354, img:"https://i.ibb.co/0yMcZVh/pass.png"}
+];
+
+// HARGA
+function tambahHarga(arr){
+  return arr.map(p => {
+    let tambahan = p.base < 20000 ? 1000 : 2000;
+    return { name: p.name, price: p.base + tambahan, img: p.img };
+  });
+}
+
+diamonds = tambahHarga(diamonds);
+membership = tambahHarga(membership);
+pass = tambahHarga(pass);
+
+// RENDER
+function render(id, data){
+  let el = document.getElementById(id);
+  el.innerHTML = "";
+
+  data.forEach(p => {
+    let div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <img src="${p.img}" width="60">
+      <div>${p.name}</div>
+      <div class="price">Rp ${p.price.toLocaleString()}</div>
+    `;
+
+    div.onclick = () => {
+      selected = p;
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+      div.classList.add("selected");
+      document.getElementById("info").innerText =
+        `${p.name} - Rp ${p.price.toLocaleString()}`;
+      document.getElementById("buyBtn").classList.add("active");
+    };
+
+    el.appendChild(div);
+  });
+}
+
+render("diamondList", diamonds);
+render("memberList", membership);
+render("passList", pass);
+
+// TAB
+function showTab(type){
+  document.getElementById("diamondList").style.display="none";
+  document.getElementById("memberList").style.display="none";
+  document.getElementById("passList").style.display="none";
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+
+  if(type==="diamond"){
+    document.getElementById("diamondList").style.display="grid";
+    document.querySelectorAll(".tab")[0].classList.add("active");
+  }
+  if(type==="member"){
+    document.getElementById("memberList").style.display="grid";
+    document.querySelectorAll(".tab")[1].classList.add("active");
+  }
+  if(type==="pass"){
+    document.getElementById("passList").style.display="grid";
+    document.querySelectorAll(".tab")[2].classList.add("active");
+  }
+}
+
+// BELI
+function beli(){
+  let id = document.getElementById("playerId").value;
+
+  if(gameDipilih===""){ alert("Pilih game dulu!"); return; }
+  if(!selected){ alert("Pilih item dulu!"); return; }
+  if(id===""){ alert("Isi ID dulu!"); return; }
+
+  document.getElementById("loading").style.display = "flex";
+
+  let nomor="628988111147";
+
+  let pesan=`HALO SAYA INGIN MEMBELI DIAMOND FREE FIRE%0A
+FF MAX ATAU FF BIASA : ${gameDipilih}%0A
+ID: ${id}%0A
+ITEM: ${selected.name}%0A
+HARGA: Rp ${selected.price}%0A
+PEMBAYARAN: QRIS`;
+
+  setTimeout(() => {
+    window.open(`https://wa.me/${nomor}?text=${pesan}`);
+    document.getElementById("loading").style.display = "none";
+  }, 1500);
+}
+</script>
+
+</body>
+</html>
